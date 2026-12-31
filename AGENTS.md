@@ -41,13 +41,13 @@ Read the convention that applies to the task:
 - Local, machine-specific instructions may live in an ignored `AGENTS.override.md`. Read it if it
   exists.
 
-## Upstream fixes: monthly review
+## Upstream fixes: weekly review
 
 This repository is a hard fork of <https://github.com/joshka/nitidus>. Upstream changes
 are never merged wholesale, and nothing is sent upstream without the maintainer's
 authorization (Steelbore Standard §6.4).
 
-Review upstream once a month:
+Review upstream once a week:
 
 1. Fetch it: `git fetch --no-tags https://github.com/joshka/nitidus main`.
 2. List what is new since the last reviewed commit below:
@@ -60,4 +60,4 @@ Review upstream once a month:
 5. In the same pull request, update the two lines below, even when nothing was picked.
 
 - Last reviewed commit: `3dac9fd7f69edeb1026b7bd604a83b26444f08bf` (upstream 2026-12-28)
-- Last review date: 2026-12-31 (fork point; next review due 2027-01-31)
+- Last review date: 2026-12-31 (fork point; next review due 2027-01-07)
