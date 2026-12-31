@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: 2026 Mohamed Hammad <Mohamed.Hammad@SpacecraftSoftware.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
+version = 1
+
+SPDX-PackageName = "Email-TUI"
+SPDX-PackageSupplier = "Mohamed Hammad <Mohamed.Hammad@SpacecraftSoftware.org>"
+SPDX-PackageDownloadLocation = "https://github.com/Spacecraft-Software/Email-TUI"
+
+# Files that came from nitidus keep its license, and the changes made here are
+# GPL-3.0-or-later, so both apply. This table covers them instead of a header in each
+# file, because a header would conflict with every fix taken from upstream.
+#
+# A file written here from scratch carries its own two SPDX lines. Those win over this table.
+[[annotations]]
+path = "**"
+precedence = "closest"
+SPDX-FileCopyrightText = [
+  "2023-2026 Josh McKinney and the nitidus contributors",
+  "2026 Mohamed Hammad <Mohamed.Hammad@SpacecraftSoftware.org>",
+]
+SPDX-License-Identifier = "GPL-3.0-or-later AND MIT"
+
+# Written here.
+[[annotations]]
+path = ["NOTICE.md", "CREDITS.md"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Mohamed Hammad <Mohamed.Hammad@SpacecraftSoftware.org>"
+SPDX-License-Identifier = "GPL-3.0-or-later"

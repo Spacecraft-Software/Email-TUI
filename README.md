@@ -266,3 +266,18 @@ Recorded with [betamax](https://github.com/joshka/betamax) from `tapes/*.tape` a
 ```shell
 cargo build && for t in tapes/*.tape; do betamax run "$t"; done
 ```
+
+## Project posture
+
+Email-TUI is a personal hobby project of Spacecraft Software, a hard fork of
+[nitidus](https://github.com/joshka/nitidus). It comes with no warranty and no promise of support;
+see [NOTICE.md](NOTICE.md). Suggestions and contributions are welcome, at the maintainer's
+discretion.
+
+## License
+
+Email-TUI is licensed under the [GNU General Public License, version 3 or later](LICENSE). The parts
+that came from nitidus also stay under [MIT](LICENSES/MIT.txt). See [NOTICE.md](NOTICE.md) and
+[CREDITS.md](CREDITS.md).
+
+Maintained by Mohamed Hammad <Mohamed.Hammad@SpacecraftSoftware.org>.

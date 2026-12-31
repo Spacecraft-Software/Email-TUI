@@ -24,6 +24,8 @@ allow = [
   "Unicode-3.0",
   "Zlib",
 ]
+# This program itself. Dependencies stay on the list above.
+exceptions = [{ allow = ["GPL-3.0-or-later"], crate = "nitidus" }]
 
 # ring's license file holds its own ISC terms and BoringSSL's OpenSSL-derived ones, which
 # cargo-deny can't read on its own.

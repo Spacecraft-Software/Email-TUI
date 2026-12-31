@@ -1,20 +1,19 @@
 # Contributing
 
-nitidus is an experiment, not a serious email client. It was built quickly, largely with AI coding
-agents, to try ideas: how a ratatui interface can look (background tints rather than borders,
-components that draw themselves), and how far Himalaya's in-process commands go as the whole mail
-layer.
+Email-TUI is a personal hobby project, shaped around its maintainer's own use.
 
-The source is shared so the ideas can be read, borrowed and argued with. Contributions aren't being
-sought:
-
-- Pull requests will likely be closed without review. Please don't spend time on one.
-- Issues are welcome as notes or ideas, but expect no response or timeline.
+- **Welcome:** clear bug reports, suggestions, documentation fixes, tests, and small, focused pull
+  requests. Open an issue first for anything larger.
+- **Not guaranteed:** that a pull request is accepted, or a quick answer. A refusal is a judgment of
+  fit, not of the work.
+- **Before a pull request:** run the checks in the [justfile](justfile) and follow the
+  [conventions](docs/conventions/README.md).
+- **Security problems:** write to <Mohamed.Hammad@SpacecraftSoftware.org> instead of opening a
+  public issue.
 - Fork it freely; the license allows it.
 
-If something here is useful to you, the better place for most fixes is upstream:
-[Himalaya](https://github.com/pimalaya/himalaya) for mail behavior and
-[Ratatui](https://github.com/ratatui/ratatui) for the terminal library.
+## License of contributions
 
-To read or run the code, start with [AGENTS.md](AGENTS.md), which maps the source and links the
-conventions, and try `cargo run -- demo`, which needs no mail account.
+By sending a contribution you agree that it is licensed under **GPL-3.0-or-later**, like the rest of
+the project. You keep your copyright, and there is no CLA. Sign off your commits (`git commit -s`)
+under the [Developer Certificate of Origin](https://developercertificate.org/).
