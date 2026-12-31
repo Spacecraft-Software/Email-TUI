@@ -9,8 +9,8 @@ use crate::ui::layout::{Emphasis, PaneFocus, Placeholder, below, cells, line};
 use crate::ui::movement::Movement;
 use crate::ui::theme;
 
-/// The panel's width.
-const WIDTH: u16 = 48;
+/// The panel's width, which the longest theme name just fits.
+const WIDTH: u16 = 56;
 
 /// The most items shown at once.
 const MAX_ROWS: usize = 14;
@@ -135,9 +135,9 @@ impl<T> Picker<T> {
     fn render_filter(&self, area: Rect, buf: &mut Buffer) {
         let t = theme();
         let filter = vec![
-            Span::styled("⌕ ", Style::new().fg(t.accent)),
+            Span::styled("⌕ ", Style::new().fg(t.mark)),
             Span::styled(self.filter.clone(), Style::new().fg(t.fg)),
-            Span::styled("▏", Style::new().fg(t.accent)),
+            Span::styled("▏", Style::new().fg(t.mark)),
         ];
         Line::from(filter).render(area, buf);
     }
@@ -146,13 +146,14 @@ impl<T> Picker<T> {
 /// One choice, filled when highlighted.
 fn render_choice(label: &str, emphasis: Emphasis, area: Rect, buf: &mut Buffer) {
     let t = theme();
-    buf.set_style(area, Style::new().bg(emphasis.background(t.header)));
-    let (edge, color) = match emphasis {
-        Emphasis::Focused | Emphasis::Unfocused => ("▌ ", t.fg),
-        Emphasis::Plain => ("  ", t.dim),
+    buf.set_style(area, emphasis.fill(t.header));
+    let color = match emphasis {
+        Emphasis::Focused | Emphasis::Unfocused => t.fg,
+        Emphasis::Plain => t.dim,
     };
     let choice = vec![
-        Span::styled(edge, Style::new().fg(t.accent)),
+        emphasis.edge(),
+        Span::raw(" "),
         Span::styled(label.to_owned(), Style::new().fg(color)),
     ];
     Line::from(choice).render(area, buf);
@@ -205,14 +206,15 @@ mod tests {
         let screen = render(40, 12, |area, buf| (&picker).render(area, buf));
 
         assert_snapshot!(screen, @"
-
-        Move to…
-
-        ⌕ r▏
-
-        ▌ Archive
-          Projects
-          Trash
+        ┌ Move to… ────────────────────────┐
+        │                                  │
+        │ ⌕ r▏                             │
+        │                                  │
+        │ ▌ Archive                        │
+        │   Projects                       │
+        │   Trash                          │
+        │                                  │
+        └──────────────────────────────────┘
         ");
     }
 }

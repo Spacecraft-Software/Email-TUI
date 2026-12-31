@@ -3,32 +3,32 @@ source: src/app.rs
 expression: screen
 ---
  nitidus   demo  ›  INBOX
-
-  MAILBOXES    Move around                                  Read                                                       ▕
-                    j k   next / previous                        J K   scroll from the list                            ▕
-  ↓ INBOX        home G   first / last (also g g)                o S   open / save attachments                         ▕
-  ✎ Drafts      tab h l   switch pane                       E ctrl-e   whole conversation / at the side                ▕
-  ↑ Sent          enter   open                                ctrl-f   find in the message                             ▕
-  ▤ Archive           g   go to…                                   =   reading width / whole pane           grounds    ▕
-  ! Spam              :   find anything                          L B   links / open in browser                         ▕
-  ✕ Trash             i   one message at a time                    ,   load images from the web             Rust       ▕
-                    esc   back / clear                           1 9   first … ninth link                              ▕
-  VIEWS             n p   next / prev (reader)                   . U   answer, copy code or open page / u              ▕
-                                                                 H Y   source / copy part to clipboard                 ▕
-  ⌕ Later      Messages                                                                                                ▕
-  ⌕ Unread          s f   toggle read / flag                Mailboxes
-  ⌕ Flagged       a d !   archive / delete / spam                  /   search
-  ⌕ Files           w ~   hide until later / mute                  \   search every mailbox
-  ⌕ Failing         M X   make a rule / run rules                  v   save search as a view
-  ⌕ Last 2 d        u &   undo / redo                         ctrl-r   refresh
-                  m y +   move / copy / label                  n R D   new / rename / delete
-                    x V   mark / mark all                        A P   switch account / theme
-                      *   mark messages like this                  q   quit
-                      T   thread view
-                      C   compact rows
-                  W Z |   reader place / alone / sidebar
-                      t   tidy / full subjects
-                      z   unfold / fold bundle
-  ● demo              b   bundle notifications
-
+            ┌──────────────────────────────────────────────────────────────────────────────────────────────┐
+  MAILBOXES │  Move around                                  Read                                           │           ▐
+            │       j k   next / previous                        J K   scroll from the list                │           ▕
+ ▏↓ INBOX   │    home G   first / last (also g g)                o S   open / save attachments             │           ▕
+  ✎ Drafts  │   tab h l   switch pane                       E ctrl-e   whole conversation / at the side    │           ▕
+  ↑ Sent    │     enter   open                                ctrl-f   find in the message                 │           ▕
+  ▤ Archive │         g   go to…                                   =   reading width / whole pane          │grounds    ▕
+  ! Spam    │         :   find anything                          L B   links / open in browser             │           ▕
+  ✕ Trash   │         i   one message at a time                    ,   load images from the web            │Rust       ▕
+            │       esc   back / clear                           1 9   first … ninth link                  │           ▕
+  VIEWS     │       n p   next / prev (reader)                   . U   answer, copy code or open page / u  │           ▕
+            │                                                    H Y   source / copy part to clipboard     │           ▕
+  ⌕ Later   │  Messages                                                                                    │           ▕
+  ⌕ Unread  │       s f   toggle read / flag                Mailboxes                                      │────────────
+  ⌕ Flagged │     a d !   archive / delete / spam                  /   search                              │
+  ⌕ Files   │       w ~   hide until later / mute                  \   search every mailbox                │
+  ⌕ Failing │       M X   make a rule / run rules                  v   save search as a view               │
+  ⌕ Last 2 d│       u &   undo / redo                         ctrl-r   refresh                             │
+            │     m y +   move / copy / label                  n R D   new / rename / delete               │
+            │       x V   mark / mark all                        A P   switch account / theme              │
+            │         *   mark messages like this                  q   quit                                │
+            │         T   thread view                                                                      │
+            │         C   compact rows                                                                     │
+            │     W Z |   reader place / alone / sidebar                                                   │
+            │         t   tidy / full subjects                                                             │
+            │         z   unfold / fold bundle                                                             │
+  ● demo    │         b   bundle notifications                                                             │
+            └──────────────────────────────────────────────────────────────────────────────────────────────┘
   j/k  move   c  compose   r  reply   x  mark   a  archive   d  delete   w  later   m  move   /  search   ?  help

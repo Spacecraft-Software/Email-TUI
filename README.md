@@ -180,7 +180,7 @@ left out. Changes, also to accounts, apply as soon as the file is saved. These a
 with examples for the parts that start empty:
 
 ```toml
-theme = "auto"            # or dark, light, catppuccin, catppuccin-latte, gruvbox, nord; `P` sets it
+theme = "auto"            # or a Steelbore theme, such as "steelbore-dawn"; `P` lists them and sets it
 key-style = "nitidus"     # or fastmail
 mouse = "on"              # off leaves clicks and text selection to the terminal
 
@@ -228,6 +228,24 @@ query = "from:priya is:unread"
 match = "from:dependabot"
 do = ["read", "archive"]
 ```
+
+### Themes
+
+Colors come from the Steelbore palettes: `steelbore` (the default), `steelbore-blue`,
+`steelbore-hanzosteel`, `tokyonight` and others, each with a light palette, a `-high-contrast`
+variant and one for color-vision deficiency (`-cvd`). `P` lists all of them and shows each one as you
+move. `--verbose` says which one is used and why.
+
+With `theme = "auto"`, the first of these that names a theme decides:
+
+1. `~/.config/steelbore/theme.toml`, for you
+2. `$SPACECRAFT_THEME`
+3. `/etc/steelbore/theme.toml`, for the whole system
+4. the default, `steelbore`
+
+`cvd = true` or `high-contrast = true` in either file picks that variant of the theme, and
+`SPACECRAFT_A11Y=1` the high-contrast one. With `NO_COLOR` set, nitidus uses the terminal's own
+colors. A name no theme has is passed over with a warning.
 
 The local copy of the mail is `~/.local/share/nitidus/mail.db`, readable only by you and not
 encrypted. Deleting it loses only what is hidden until later, a draft being written, and anything

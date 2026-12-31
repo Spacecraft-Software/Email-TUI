@@ -65,7 +65,7 @@ impl<'a> Subject<'a> {
         if let Some(outcome) = self.outcome {
             let (word, color) = match outcome {
                 Outcome::Pass => ("PASS ", t.ok),
-                Outcome::Fail => ("FAIL ", t.error),
+                Outcome::Fail => ("FAIL ", t.text_on(t.error, style.bg.unwrap_or(t.bg))),
             };
             let style = Style::new().fg(color).add_modifier(Modifier::BOLD);
             spans.push(Span::styled(word, style));

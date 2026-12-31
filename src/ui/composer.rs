@@ -67,7 +67,7 @@ fn card(draft: &Draft) -> Card<'static> {
         Span::styled(
             format!(" {} ", kind_label(&draft.kind)),
             Style::new()
-                .fg(t.bar)
+                .fg(t.bg)
                 .bg(t.accent)
                 .add_modifier(Modifier::BOLD),
         ),

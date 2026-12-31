@@ -16,7 +16,7 @@ use super::{App, keymap};
 use crate::settings::SidebarPlace;
 use crate::ui::backdrop::Backdrop;
 use crate::ui::help::Help;
-use crate::ui::layout::Placeholder;
+use crate::ui::layout::{Placeholder, draw_edge, draw_left_edge, draw_right_edge};
 use crate::ui::progress::Progress;
 use crate::ui::reader::{ChipKeys, Measure};
 use crate::ui::status::Status;
@@ -77,7 +77,16 @@ impl App {
         }
         self.render_drawer(frame, main);
         self.render_overlay(frame, main);
-        self.reader.pictures.draw(frame.buffer_mut());
+        self.draw_pictures(frame);
+    }
+
+    /// The reader's images, unless a panel is open that no background sets apart from them.
+    fn draw_pictures(&mut self, frame: &mut Frame<'_>) {
+        if self.overlay.is_some() && !theme().fills_panels() {
+            self.reader.pictures.leave_out();
+        } else {
+            self.reader.pictures.draw(frame.buffer_mut());
+        }
     }
 
     /// The title bar.
@@ -116,12 +125,12 @@ impl App {
                 Constraint::Fill(1),
             ])
             .areas(area);
-            self.panes.sidebar = sidebar;
-            frame.render_widget(&self.sidebar, sidebar);
+            self.render_sidebar(frame, sidebar);
             self.panes.list = list;
             frame.render_widget(&mut self.list, list);
             self.panes.reader = reader;
             frame.render_widget(&mut self.reader, reader);
+            draw_left_edge(reader, frame.buffer_mut());
         }
     }
 
@@ -141,19 +150,29 @@ impl App {
             Constraint::Fill(1),
         ])
         .areas(area);
-        let [list, reader] = Layout::vertical([
+        let [list, edge, reader] = Layout::vertical([
             Constraint::Percentage(STACKED_LIST_PERCENT),
+            Constraint::Length(1),
             Constraint::Fill(1),
         ])
         .areas(right);
         self.list.columns = true;
         self.reader.dense = true;
-        self.panes.sidebar = sidebar;
-        frame.render_widget(&self.sidebar, sidebar);
+        self.render_sidebar(frame, sidebar);
         self.panes.list = list;
         frame.render_widget(&mut self.list, list);
+        let canvas = theme().base(theme().bg);
+        frame.buffer_mut().set_style(edge, canvas);
+        draw_edge(edge, "─", frame.buffer_mut());
         self.panes.reader = reader;
         frame.render_widget(&mut self.reader, reader);
+    }
+
+    /// The sidebar, with a line between it and what is beside it.
+    fn render_sidebar(&mut self, frame: &mut Frame<'_>, area: Rect) {
+        self.panes.sidebar = area;
+        frame.render_widget(&self.sidebar, area);
+        draw_right_edge(area, frame.buffer_mut());
     }
 
     /// The message alone in a centred column, under how far through the mailbox it is.
@@ -194,8 +213,7 @@ impl App {
                 let [sidebar, list] =
                     Layout::horizontal([Constraint::Length(SIDEBAR_WIDTH), Constraint::Fill(1)])
                         .areas(area);
-                self.panes.sidebar = sidebar;
-                frame.render_widget(&self.sidebar, sidebar);
+                self.render_sidebar(frame, sidebar);
                 self.panes.list = list;
                 frame.render_widget(&mut self.list, list);
             }

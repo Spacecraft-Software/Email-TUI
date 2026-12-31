@@ -143,7 +143,7 @@ impl EnvelopeList {
             ));
         }
         if let Some(search) = &self.search {
-            notes.push(Span::styled("   ⌕ ", Style::new().fg(t.accent)));
+            notes.push(Span::styled("   ⌕ ", Style::new().fg(t.mark)));
             notes.push(Span::styled(
                 format!(" {search} "),
                 Style::new().fg(t.fg).bg(t.chip),
@@ -293,13 +293,13 @@ fn render_scrollbar(layout: &ListLayout, view: Viewport, buf: &mut Buffer) {
     let start = view.offset * height / layout.total;
     let x = view.area.right() - 1;
     for row in 0..height {
-        let color = if (start..start + thumb).contains(&row) {
-            t.dim
+        let (symbol, color) = if (start..start + thumb).contains(&row) {
+            ("▐", t.dim)
         } else {
-            t.band
+            ("▕", t.border)
         };
         buf[(x, view.area.y + cells(row))]
-            .set_symbol("▕")
+            .set_symbol(symbol)
             .set_fg(color);
     }
 }
@@ -337,18 +337,17 @@ mod tests {
         let screen = render(44, 13, |area, buf| list.render(area, buf));
 
         assert_snapshot!(screen, @"
-
           INBOX  3 · 1 unread
 
-          Older                                    ▕
-                                                   ▕
-        ▌ ● Ada                         2020-01-09 ▕
-        ▌   Notes on the loop                      ▕
-                                                   ▕
-            Grace                     ★ 2020-01-08 ▕
-            Compiler meeting                       ▕
-                                                   ▕
-            Ken                         2020-01-07 ▕
+          Older                                    ▐
+                                                   ▐
+        ▌ ● Ada                         2020-01-09 ▐
+        ▌   Notes on the loop                      ▐
+                                                   ▐
+            Grace                     ★ 2020-01-08 ▐
+            Compiler meeting                       ▐
+                                                   ▐
+            Ken                         2020-01-07 ▐
             Trusting trust                         ▕
         ");
     }
@@ -363,18 +362,17 @@ mod tests {
         let screen = render(44, 14, |area, buf| list.render(area, buf));
 
         assert_snapshot!(screen, @"
-
           INBOX  3+ · 1 unread · 1 marked
 
-          Older                                    ▕
-                                                   ▕
-        ▌ ✓ Ada                         2020-01-09 ▕
-        ▌   Notes on the loop                      ▕
-                                                   ▕
-        ▌   Grace                     ★ 2020-01-08 ▕
-        ▌   Compiler meeting                       ▕
-                                                   ▕
-            Ken                         2020-01-07 ▕
+          Older                                    ▐
+                                                   ▐
+        ▌ ✓ Ada                         2020-01-09 ▐
+        ▌   Notes on the loop                      ▐
+                                                   ▐
+        ▌   Grace                     ★ 2020-01-08 ▐
+        ▌   Compiler meeting                       ▐
+                                                   ▐
+            Ken                         2020-01-07 ▐
             Trusting trust                         ▕
                                                    ▕
         ");
@@ -411,7 +409,7 @@ mod tests {
             screen
                 .lines()
                 .nth(3)
-                .map(|row| row.trim_end_matches(['▕', ' '])),
+                .map(|row| row.trim_end_matches(['▐', '▕', ' '])),
             Some("  Older")
         );
     }

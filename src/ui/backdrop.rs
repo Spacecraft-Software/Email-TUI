@@ -5,7 +5,8 @@ use ratatui::widgets::Widget;
 
 use super::theme;
 
-/// Fades what is already drawn halfway into the theme's `backdrop`.
+/// Fades what is already drawn halfway into the theme's `backdrop`, or has the terminal dim it
+/// when that is the terminal's own color.
 pub struct Backdrop;
 
 impl Widget for Backdrop {
@@ -15,6 +16,9 @@ impl Widget for Backdrop {
             let cell = &mut buf[position];
             cell.fg = halfway(cell.fg, into);
             cell.bg = halfway(cell.bg, into);
+            if into == Color::Reset {
+                cell.modifier.insert(Modifier::DIM);
+            }
         }
     }
 }

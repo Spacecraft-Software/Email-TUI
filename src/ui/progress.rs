@@ -45,7 +45,7 @@ impl Widget for &Progress {
         let left = usize::from(bar.width) - filled;
         Line::from(vec![
             Span::styled("━".repeat(filled), Style::new().fg(t.ok)),
-            Span::styled("━".repeat(left), Style::new().fg(t.chip)),
+            Span::styled("─".repeat(left), Style::new().fg(t.border)),
         ])
         .render(bar, buf);
     }
@@ -79,9 +79,8 @@ mod tests {
         let screen = render(40, 4, |area, buf| (&progress).render(area, buf));
 
         assert_snapshot!(screen, @"
-
         3 left  1 done         next: Ada · Loops
-        ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        ━━━━━━━━━━──────────────────────────────
         ");
     }
 }

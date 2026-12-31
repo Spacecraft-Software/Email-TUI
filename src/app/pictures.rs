@@ -136,7 +136,7 @@ mod tests {
         let screen = screen(&mut app);
 
         assert!(
-            screen.contains('▀') && screen.contains("Load 1 image"),
+            screen.contains(['▀', '▄']) && screen.contains("Load 1 image"),
             "{screen}"
         );
         assert_eq!(web::asked(port), 0);

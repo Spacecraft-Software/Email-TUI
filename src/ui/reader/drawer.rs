@@ -8,7 +8,7 @@ use ratatui::widgets::{Clear, Paragraph, Widget, Wrap};
 use super::conversation::{Turn, own_words, sent, words};
 use super::find::rows_of;
 use crate::mail::MessageRef;
-use crate::ui::layout::{below, line};
+use crate::ui::layout::{Emphasis, below, draw_outline, line};
 use crate::ui::movement::Movement;
 use crate::ui::overlay::Outcome;
 use crate::ui::theme;
@@ -147,6 +147,7 @@ impl Widget for &mut Drawer {
             self.turns.len()
         );
         Line::styled(place, bold).render(top, buf);
+        draw_outline(area, buf);
         let inner = below(area, 1).inner(Margin::new(2, 1));
         let [turns, _, foot] = Layout::vertical([
             Constraint::Fill(1),
@@ -176,13 +177,12 @@ fn title(turn: &Turn) -> Line<'static> {
 
 /// The title of the chosen message, set off across `width`.
 fn chosen_title(turn: &Turn, width: u16) -> Line<'static> {
-    let t = theme();
     let mut title = title(turn);
-    let edge = Span::styled("▌ ", Style::new().fg(t.accent));
-    title.spans.insert(0, edge);
+    title.spans.insert(0, Span::raw(" "));
+    title.spans.insert(0, Emphasis::Focused.edge());
     let rest = usize::from(width).saturating_sub(title.width());
     title.push_span(" ".repeat(rest));
-    title.style(Style::new().bg(t.selected))
+    title.style(Emphasis::Focused.fill(theme().header))
 }
 
 /// The first words of a message, on one row.

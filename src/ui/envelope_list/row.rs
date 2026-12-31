@@ -82,7 +82,7 @@ impl Row<'_> {
 
 impl Widget for Row<'_> {
     fn render(self, area: Rect, buf: &mut Buffer) {
-        buf.set_style(area, Style::new().bg(self.background()));
+        buf.set_style(area, self.fill());
         self.draw_edge(area, buf);
         if self.state.shape == Shape::Columns {
             self.render_columns(area.inner(Margin::new(2, 0)), buf);
@@ -123,25 +123,24 @@ impl Row<'_> {
 }
 
 impl Row<'_> {
-    /// The background: the selection's, else the dimmer one for a mark.
-    fn background(&self) -> Color {
+    /// The fill: the selection's, else the dimmer one for a mark.
+    fn fill(&self) -> Style {
         let emphasis = match (self.state.emphasis, self.state.marked) {
             (Emphasis::Plain, true) => Emphasis::Unfocused,
             (emphasis, _) => emphasis,
         };
-        emphasis.background(theme().bg)
+        emphasis.fill(theme().bg)
     }
 
-    /// The one-cell edge: green for a mark, accent for the focused selection.
+    /// The one-cell edge: a mark's, else the selection's.
     fn draw_edge(&self, area: Rect, buf: &mut Buffer) {
-        let t = theme();
-        let color = match (self.state.marked, self.state.emphasis) {
-            (true, _) => t.ok,
-            (false, Emphasis::Focused) => t.accent,
-            (false, Emphasis::Unfocused | Emphasis::Plain) => return,
+        let edge = if self.state.marked {
+            Span::styled("▌", Style::new().fg(theme().ok))
+        } else {
+            self.state.emphasis.edge()
         };
-        for y in area.top()..area.bottom() {
-            buf[(area.x, y)].set_symbol("▌").set_fg(color);
+        for row in area.rows() {
+            (&edge).render(row, buf);
         }
     }
 
@@ -202,7 +201,7 @@ impl Row<'_> {
         if self.state.marked {
             Span::styled("✓ ", Style::new().fg(t.ok))
         } else if self.unread() {
-            Span::styled("● ", Style::new().fg(t.unread))
+            Span::styled("● ", Style::new().fg(t.mark))
         } else if self.state.depth > 0 {
             Span::styled(
                 "↳ ",
@@ -290,7 +289,7 @@ impl Row<'_> {
         Line::from_iter(spans).render(area, buf);
     }
 
-    /// The subject's style, bright when unread or set off.
+    /// The subject's style, bright when unread or set off, on the row's fill.
     fn subject_style(&self) -> Style {
         let t = theme();
         let color = if self.lit() || self.unread() {
@@ -298,7 +297,7 @@ impl Row<'_> {
         } else {
             t.dim
         };
-        Style::new().fg(color)
+        self.fill().fg(color)
     }
 }
 
