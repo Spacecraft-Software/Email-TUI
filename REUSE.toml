@@ -20,9 +20,9 @@ SPDX-FileCopyrightText = [
 ]
 SPDX-License-Identifier = "GPL-3.0-or-later AND MIT"
 
-# Written here, and quoting or unable to hold a header.
+# Written here.
 [[annotations]]
-path = ["NOTICE.md", "CREDITS.md", "AGENTS.md"]
+path = ["NOTICE.md", "CREDITS.md"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Mohamed Hammad <Mohamed.Hammad@SpacecraftSoftware.org>"
 SPDX-License-Identifier = "GPL-3.0-or-later"
