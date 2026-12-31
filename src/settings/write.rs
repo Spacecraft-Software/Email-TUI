@@ -29,14 +29,20 @@ impl Settings {
     }
 }
 
-/// The settings `text` with its theme set to `name`: on the line that has one, else on a new first
-/// line, as a key after a table would belong to it. Refused when that would change anything else.
+/// The settings `text` with its theme set to `name`: on the line that has one, at the top or under
+/// `[theme]`, else on a new first line, as a key after a table would belong to it. Refused when that would change anything else.
 fn with_theme(text: &str, name: &str) -> Result<String> {
     let mut wanted = parse(text)?;
-    wanted.insert("theme".to_owned(), name.into());
-    let setting = format!("theme = \"{name}\"");
-    let new = match theme_line(text) {
-        Some(at) => {
+    let found = theme_line(text);
+    let key = found.as_ref().map_or("theme", |(_, key)| key);
+    let setting = format!("{key} = \"{name}\"");
+    let table = match wanted.get_mut("theme") {
+        Some(toml::Value::Table(theme)) if key == "name" => theme,
+        _ => &mut wanted,
+    };
+    table.insert(key.to_owned(), name.into());
+    let new = match found {
+        Some((at, _)) => {
             let line = text[at.clone()].trim_end();
             let comment = line
                 .find('#')
@@ -52,26 +58,30 @@ fn with_theme(text: &str, name: &str) -> Result<String> {
     Ok(new)
 }
 
-/// Where in `text` the line setting the theme is, above the first table.
-fn theme_line(text: &str) -> Option<Range<usize>> {
+/// Where in `text` the line setting the theme is, and its key: `theme` above the first table, or
+/// `name` under `[theme]`.
+fn theme_line(text: &str) -> Option<(Range<usize>, &'static str)> {
     let mut start = 0;
-    let top = text
-        .split_inclusive('\n')
-        .take_while(|line| !line.trim_start().starts_with('['));
-    for line in top {
+    let mut wanted = Some("theme");
+    for line in text.split_inclusive('\n') {
         let end = start + line.len();
-        if sets_theme(line) {
-            return Some(start..end);
+        if line.trim_start().starts_with('[') {
+            let header = line.split('#').next().unwrap_or_default().trim();
+            wanted = (header == "[theme]").then_some("name");
+        } else if let Some(key) = wanted
+            && sets(line, key)
+        {
+            return Some((start..end, key));
         }
         start = end;
     }
     None
 }
 
-/// Whether `line` sets the theme.
-fn sets_theme(line: &str) -> bool {
+/// Whether `line` sets `wanted`.
+fn sets(line: &str, wanted: &str) -> bool {
     line.split_once('=')
-        .is_some_and(|(key, _)| key.trim() == "theme")
+        .is_some_and(|(key, _)| key.trim() == wanted)
 }
 
 /// The settings `text` as a table.
@@ -121,6 +131,11 @@ mod tests {
         "[accounts.a]\ntheme = \"x\"\n",
         "theme = \"nord\"\n[accounts.a]\ntheme = \"x\"\n"
     )]
+    #[case::as_a_table(
+        "[list]\nname = \"x\"\n\n[theme] # look\nname = \"dark\" # night\n",
+        "[list]\nname = \"x\"\n\n[theme] # look\nname = \"nord\" # night\n"
+    )]
+    #[case::as_an_inline_table("theme = { name = \"dark\" }\n", "theme = \"nord\"\n")]
     fn only_the_theme_changes(#[case] before: &str, #[case] after: &str) {
         assert_eq!(with_theme(before, "nord").expect("a theme"), after);
     }
