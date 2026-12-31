@@ -279,6 +279,12 @@ impl Pictures {
         }
     }
 
+    /// Leaves the words where this frame's images would be, for a panel that can't be told from
+    /// the reader by its background.
+    pub fn leave_out(&mut self) {
+        self.placed.clear();
+    }
+
     /// The image at `spot` as the terminal takes it, made when it is first drawn at that size.
     fn encoded(&mut self, spot: Spot) -> Option<&SlicedProtocol> {
         let Spot { image, size, .. } = spot;
@@ -329,10 +335,12 @@ impl Row {
 }
 
 /// Whether something has been drawn over `area`, or dimmed it, since the body was. Every panel has
-/// a background of its own.
+/// a background of its own, and dimming changes the text's color.
 fn is_covered(area: Rect, buf: &Buffer) -> bool {
-    let reader = theme().reader;
-    area.positions().any(|at| buf[at].bg != reader)
+    let t = theme();
+    let own = |color: Color| color == t.fg || color == t.dim;
+    area.positions()
+        .any(|at| buf[at].bg != t.reader || !own(buf[at].fg))
 }
 
 /// The words for an image that isn't drawn, marked so they don't read as the sender's.
@@ -434,7 +442,7 @@ mod tests {
             body,
             &mut buf,
         );
-        buf.set_string(4, 3, panel, theme().base(theme().bg));
+        buf.set_string(4, 3, panel, theme().base(theme().header));
 
         pictures.draw(&mut buf);
 

@@ -6,7 +6,7 @@ use ratatui::widgets::{Clear, Widget};
 use ratatui_textarea::{TextArea, WrapMode};
 
 use super::Outcome;
-use crate::ui::layout::{below, line};
+use crate::ui::layout::{below, draw_outline, line};
 use crate::ui::theme;
 
 /// The box's height: a title, the text, and a hint.
@@ -84,6 +84,7 @@ impl Widget for &ReplyBox {
         buf.set_style(title, Style::new().bg(t.chip));
         let bold = Style::new().fg(t.fg).add_modifier(Modifier::BOLD);
         Line::styled(format!("   Reply to {}", self.to), bold).render(title, buf);
+        draw_outline(area, buf);
         let inner = below(area, 1).inner(Margin::new(3, 1));
         let [field, foot] =
             Layout::vertical([Constraint::Fill(1), Constraint::Length(1)]).areas(inner);

@@ -29,7 +29,8 @@ impl App {
     fn reload(&mut self) -> Result<()> {
         let mut new = Settings::load(&self.settings.path)?;
         keymap::customize(new.key_style, &new.keys)?;
-        new.picked_theme = self.settings.picked_theme;
+        new.picked_theme = self.settings.picked_theme.take();
+        new.declared = self.settings.declared.clone();
         theme::set(new.palette());
         let old = std::mem::replace(&mut self.settings, new);
         if self.settings.list != old.list {
@@ -93,7 +94,7 @@ mod tests {
     use super::super::tests::{app, screen, settings, settle, spec_of};
     use crate::cli::ThemeChoice;
     use crate::mail::{Accounts, OwnAccounts};
-    use crate::ui::theme::{DARK, LIGHT, theme};
+    use crate::ui::theme::{named, theme};
 
     #[test]
     fn a_change_is_taken_up_and_a_mistake_is_not() {
@@ -182,13 +183,14 @@ mod tests {
     fn the_theme_changes_unless_the_command_line_picked_one() {
         let (dir, mut app) = app();
         app.settings.path = dir.path().join("settings.toml");
-        fs::write(&app.settings.path, "theme = \"light\"\n").expect("written");
+        fs::write(&app.settings.path, "theme = \"steelbore-dawn\"\n").expect("written");
 
         app.reload().expect("settings");
-        let changed = theme().bg;
-        app.settings.picked_theme = Some(ThemeChoice::Dark);
+        let changed = theme();
+        app.settings.picked_theme = Some(ThemeChoice::Named("tokyonight".to_owned()));
         app.reload().expect("settings");
 
-        assert_eq!((changed, theme().bg), (LIGHT.bg, DARK.bg));
+        assert_eq!(Some(changed), named("steelbore-dawn"));
+        assert_eq!(Some(theme()), named("tokyonight"));
     }
 }

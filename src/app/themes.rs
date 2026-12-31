@@ -1,7 +1,6 @@
 //! Picking a theme: the highlighted one is on the screen at once, Enter keeps it in the settings
 //! and Esc goes back.
 
-use clap::ValueEnum as _;
 use ratatui::crossterm::event::KeyEvent;
 
 use super::App;
@@ -16,9 +15,9 @@ impl App {
     /// Lists the themes, from the one in use.
     pub(super) fn open_themes(&mut self) {
         let current = self.settings.theme_choice();
-        let choices = ThemeChoice::value_variants().iter();
-        let items = choices.map(|&choice| (choice.label(), choice)).collect();
-        let picker = Picker::new("Theme", items).starting_at(|&choice| choice == current);
+        let choices = ThemeChoice::all();
+        let items = choices.map(|choice| (choice.label(), choice)).collect();
+        let picker = Picker::new("Theme", items).starting_at(|choice| *choice == current);
         self.overlay = Some(Overlay::Theme(picker));
     }
 
@@ -27,7 +26,7 @@ impl App {
         match picker.handle(key) {
             Outcome::Open => {
                 if let Some(choice) = picker.chosen() {
-                    wear(choice.resolve());
+                    wear(self.settings.palette_of(&choice));
                 }
                 self.overlay = Some(Overlay::Theme(picker));
             }
@@ -38,7 +37,7 @@ impl App {
 
     /// Goes by `choice` from now on, or only for this run when the settings can't be written.
     fn keep_theme(&mut self, choice: ThemeChoice) {
-        match self.settings.keep_theme(choice) {
+        match self.settings.keep_theme(choice.clone()) {
             Ok(()) => {
                 self.watch = Watch::new(&self.settings.path);
                 self.info(format!("Theme: {}", choice.name()));
@@ -68,19 +67,20 @@ mod tests {
 
     use super::super::tests::{app, press};
     use super::*;
-    use crate::ui::theme::{DARK, GRUVBOX, NORD};
+    use crate::ui::theme::named;
 
     #[test]
     fn a_theme_is_tried_on_and_esc_goes_back() {
         let (dir, mut app) = app();
         app.settings.path = dir.path().join("settings.toml");
-        app.settings.theme = Some(ThemeChoice::Dark);
+        app.settings.theme = Some(ThemeChoice::Named("steelbore".to_owned()));
 
-        press(&mut app, "Pgru");
-        let tried = theme().bg;
+        press(&mut app, "Phanzo");
+        let tried = theme();
         app.on_key(KeyEvent::from(KeyCode::Esc));
 
-        assert_eq!((tried, theme().bg), (GRUVBOX.bg, DARK.bg));
+        assert_eq!(Some(tried), named("steelbore-hanzosteel"));
+        assert_eq!(Some(theme()), named("steelbore"));
         assert!(!app.settings.path.exists(), "nothing written");
     }
 
@@ -89,14 +89,14 @@ mod tests {
         let (dir, mut app) = app();
         app.settings.path = dir.path().join("settings.toml");
         fs::write(&app.settings.path, "mouse = \"off\"\n").expect("written");
-        app.settings.picked_theme = Some(ThemeChoice::Light);
+        app.settings.picked_theme = Some(ThemeChoice::Named("steelbore-dawn".to_owned()));
 
-        press(&mut app, "Pnord");
+        press(&mut app, "Ptokyo");
         app.on_key(KeyEvent::from(KeyCode::Enter));
 
-        assert_eq!(theme().bg, NORD.bg);
+        assert_eq!(Some(theme()), named("tokyonight"));
         let text = fs::read_to_string(&app.settings.path).expect("the settings");
-        assert_eq!(text, "theme = \"nord\"\nmouse = \"off\"\n");
+        assert_eq!(text, "theme = \"tokyonight\"\nmouse = \"off\"\n");
     }
 
     #[test]
@@ -105,10 +105,10 @@ mod tests {
         app.settings.path = dir.path().join("settings.toml");
         fs::write(&app.settings.path, "theme = \n").expect("written");
 
-        press(&mut app, "Pnord");
+        press(&mut app, "Ptokyo");
         app.on_key(KeyEvent::from(KeyCode::Enter));
 
-        assert_eq!(theme().bg, NORD.bg);
+        assert_eq!(Some(theme()), named("tokyonight"));
         let text = fs::read_to_string(&app.settings.path).expect("the settings");
         assert_eq!(text, "theme = \n");
     }

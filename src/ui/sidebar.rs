@@ -307,15 +307,16 @@ impl View {
 /// One view's row, with how many messages match on the right.
 fn render_view(view: &View, emphasis: Emphasis, area: Rect, buf: &mut Buffer) {
     let t = theme();
-    buf.set_style(area, Style::new().bg(emphasis.background(t.sidebar)));
-    let (edge, name) = match emphasis {
-        Emphasis::Focused => ("▌", Style::new().fg(t.fg).add_modifier(Modifier::BOLD)),
-        Emphasis::Unfocused => (" ", Style::new().fg(t.fg).add_modifier(Modifier::BOLD)),
-        Emphasis::Plain => (" ", Style::new().fg(t.dim)),
+    buf.set_style(area, emphasis.fill(t.sidebar));
+    let name = match emphasis {
+        Emphasis::Focused | Emphasis::Unfocused => {
+            Style::new().fg(t.fg).add_modifier(Modifier::BOLD)
+        }
+        Emphasis::Plain => Style::new().fg(t.dim),
     };
     let label = vec![
-        Span::styled(edge, Style::new().fg(t.accent)),
-        Span::styled("⌕ ", Style::new().fg(t.accent)),
+        emphasis.edge(),
+        Span::styled("⌕ ", Style::new().fg(t.mark)),
         Span::styled(view.name.clone(), name),
     ];
     Line::from(label).render(area, buf);
@@ -335,14 +336,15 @@ impl Sidebar {
     /// One mailbox's row; the open one is filled, with its unread count on the right.
     fn render_row(&self, mailbox: &Mailbox, emphasis: Emphasis, area: Rect, buf: &mut Buffer) {
         let t = theme();
-        buf.set_style(area, Style::new().bg(emphasis.background(t.sidebar)));
-        let (edge, name) = match emphasis {
-            Emphasis::Focused => ("▌", Style::new().fg(t.fg).add_modifier(Modifier::BOLD)),
-            Emphasis::Unfocused => (" ", Style::new().fg(t.fg).add_modifier(Modifier::BOLD)),
-            Emphasis::Plain => (" ", Style::new().fg(t.dim)),
+        buf.set_style(area, emphasis.fill(t.sidebar));
+        let name = match emphasis {
+            Emphasis::Focused | Emphasis::Unfocused => {
+                Style::new().fg(t.fg).add_modifier(Modifier::BOLD)
+            }
+            Emphasis::Plain => Style::new().fg(t.dim),
         };
         let label = vec![
-            Span::styled(edge, Style::new().fg(t.accent)),
+            emphasis.edge(),
             Span::raw(format!("{} ", icon(mailbox.role()))),
             Span::styled(mailbox.label().to_owned(), name),
         ];

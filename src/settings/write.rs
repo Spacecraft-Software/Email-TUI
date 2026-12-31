@@ -20,7 +20,7 @@ impl Settings {
         } else {
             String::new()
         };
-        let text = with_theme(&text, &theme.name())
+        let text = with_theme(&text, theme.name())
             .with_context(|| format!("set the theme in {}", path.display()))?;
         replace(path, &text).with_context(|| format!("write {}", path.display()))?;
         self.theme = Some(theme);
@@ -143,12 +143,14 @@ mod tests {
         symlink(&real, &link).expect("a link");
         let mut settings = Settings::load(&link).expect("settings");
 
-        settings.keep_theme(ThemeChoice::Nord).expect("kept");
+        settings
+            .keep_theme(ThemeChoice::Named("nord".to_owned()))
+            .expect("kept");
 
         let mode = fs::metadata(&real).expect("the file").permissions().mode();
         let linked = fs::symlink_metadata(&link).expect("the link").is_symlink();
         let kept = Settings::load(&link).expect("settings").theme;
         assert_eq!((mode & 0o777, linked), (0o640, true));
-        assert_eq!(kept, Some(ThemeChoice::Nord));
+        assert_eq!(kept, Some(ThemeChoice::Named("nord".to_owned())));
     }
 }

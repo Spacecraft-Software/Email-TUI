@@ -2,10 +2,13 @@
 
 use std::path::PathBuf;
 
-use clap::{Args, Parser, Subcommand, ValueEnum};
+use clap::{Args, Parser, Subcommand};
 use serde::Deserialize;
 
-use crate::ui::theme::{self, Theme};
+use crate::ui::theme;
+
+/// The theme setting that leaves the choice to the declarations.
+const AUTO: &str = "auto";
 
 /// A terminal mail client on top of Himalaya.
 #[derive(Debug, Parser)]
@@ -24,9 +27,14 @@ pub struct Cli {
     #[arg(short, long)]
     pub mailbox: Option<String>,
 
-    /// Color theme; `auto`, the default, reads $COLORFGBG and falls back to dark.
-    #[arg(long, value_enum)]
+    /// The Steelbore color theme, such as `steelbore-dawn`; `auto`, the default, follows the one
+    /// declared for the user or the system.
+    #[arg(long, value_name = "NAME")]
     pub theme: Option<ThemeChoice>,
+
+    /// Say on stderr which theme is used and what decided it.
+    #[arg(short, long)]
+    pub verbose: bool,
 
     /// nitidus's own settings; ~/.config/nitidus/config.toml otherwise.
     #[arg(long, value_name = "FILE")]
@@ -66,74 +74,76 @@ pub struct DemoArgs {
 }
 
 /// The theme the user asked for.
-#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, ValueEnum)]
-#[serde(rename_all = "kebab-case")]
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(from = "ThemeSetting")]
 pub enum ThemeChoice {
-    /// Light when `$COLORFGBG` says the terminal is light, dark otherwise.
+    /// The one declared for the user or the system, else the default.
+    #[default]
     Auto,
 
-    /// The dark palette.
-    Dark,
+    /// The one called this.
+    Named(String),
+}
 
-    /// The light palette.
-    Light,
+/// How the settings may write a theme.
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum ThemeSetting {
+    /// `theme = "steelbore"`.
+    Name(String),
 
-    /// Soft pastels on blue-grey.
-    Catppuccin,
+    /// `name = "steelbore"` under `[theme]`.
+    Table {
+        /// The theme's name.
+        name: String,
+    },
+}
 
-    /// The same family, light.
-    CatppuccinLatte,
+impl From<ThemeSetting> for ThemeChoice {
+    fn from(setting: ThemeSetting) -> Self {
+        match setting {
+            ThemeSetting::Name(name) | ThemeSetting::Table { name } => Self::from(name),
+        }
+    }
+}
 
-    /// Warm and earthy.
-    Gruvbox,
-
-    /// Cool and muted.
-    Nord,
+impl From<String> for ThemeChoice {
+    fn from(name: String) -> Self {
+        if name == AUTO {
+            Self::Auto
+        } else {
+            Self::Named(name)
+        }
+    }
 }
 
 impl ThemeChoice {
-    /// The palette this choice resolves to.
-    pub fn resolve(self) -> Theme {
+    /// Every choice there is.
+    pub fn all() -> impl Iterator<Item = Self> {
+        let named = theme::slugs().map(|slug| Self::Named(slug.to_owned()));
+        std::iter::once(Self::Auto).chain(named)
+    }
+
+    /// The theme picked, unless that is left to the declarations.
+    pub fn slug(&self) -> Option<&str> {
         match self {
-            Self::Light => theme::LIGHT,
-            Self::Auto if terminal_is_light() => theme::LIGHT,
-            Self::Dark | Self::Auto => theme::DARK,
-            Self::Catppuccin => theme::CATPPUCCIN,
-            Self::CatppuccinLatte => theme::LATTE,
-            Self::Gruvbox => theme::GRUVBOX,
-            Self::Nord => theme::NORD,
+            Self::Auto => None,
+            Self::Named(name) => Some(name),
         }
     }
 
     /// The name the command line and the settings know it by.
-    pub fn name(self) -> String {
-        self.to_possible_value()
-            .map_or_default(|value| value.get_name().to_owned())
+    pub fn name(&self) -> &str {
+        self.slug().unwrap_or(AUTO)
     }
 
-    /// Its name and what it looks like, to pick it by.
-    pub fn label(self) -> String {
-        let help = match self {
-            Self::Auto => "follows the terminal",
-            Self::Dark => "nitidus's own",
-            Self::Light => "nitidus's own, light",
-            Self::Catppuccin => "soft pastels",
-            Self::CatppuccinLatte => "soft pastels, light",
-            Self::Gruvbox => "warm and earthy",
-            Self::Nord => "cool and muted",
-        };
-        format!("{:<18}{help}", self.name())
+    /// Its name, to pick it by.
+    pub fn label(&self) -> String {
+        match self {
+            Self::Auto => format!("{AUTO}   follows the system"),
+            Self::Named(name) => name.clone(),
+        }
     }
-}
-
-/// Whether `$COLORFGBG` ("fg;bg") names a light background: color 7, or 9 to 15.
-fn terminal_is_light() -> bool {
-    let value = std::env::var("COLORFGBG").unwrap_or_default();
-    let background = value
-        .rsplit(';')
-        .next()
-        .and_then(|bg| bg.parse::<u8>().ok());
-    background.is_some_and(|bg| bg == 7 || bg >= 9)
 }
 
 #[cfg(test)]
@@ -142,7 +152,7 @@ mod tests {
 
     #[test]
     fn the_demo_takes_its_own_flags() {
-        let cli = Cli::try_parse_from(["nitidus", "--theme", "light", "demo", "--pimdir"])
+        let cli = Cli::try_parse_from(["nitidus", "--theme", "tokyonight", "demo", "--pimdir"])
             .expect("valid arguments");
 
         assert!(matches!(
@@ -153,10 +163,23 @@ mod tests {
                 ..
             }))
         ));
-        assert_eq!(
-            cli.theme.map(|theme| theme.resolve().bg),
-            Some(theme::LIGHT.bg)
-        );
+        assert_eq!(cli.theme, Some(ThemeChoice::Named("tokyonight".to_owned())));
+    }
+
+    #[test]
+    fn a_theme_is_set_by_name_or_in_a_table() {
+        /// Settings with only a theme.
+        #[derive(Deserialize)]
+        struct Themed {
+            /// The theme.
+            theme: ThemeChoice,
+        }
+        let read = |text: &str| toml::from_str::<Themed>(text).expect("a theme").theme;
+
+        let dawn = ThemeChoice::Named("steelbore-dawn".to_owned());
+        assert_eq!(read("theme = \"steelbore-dawn\""), dawn);
+        assert_eq!(read("[theme]\nname = \"steelbore-dawn\""), dawn);
+        assert_eq!(read("theme = \"auto\""), ThemeChoice::Auto);
     }
 
     #[test]

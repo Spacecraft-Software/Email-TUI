@@ -38,7 +38,69 @@ pub fn at_most_wide(area: Rect, width: u16) -> Rect {
     }
 }
 
-/// A faint centred message a third of the way down an empty panel.
+/// Draws a line down the left column of `area`, where a pane meets the one before it.
+pub fn draw_left_edge(area: Rect, buf: &mut Buffer) {
+    let column = Rect {
+        width: area.width.min(1),
+        ..area
+    };
+    draw_edge(column, "│", buf);
+}
+
+/// Draws a line down the right column of `area`, where a pane meets the next one.
+pub fn draw_right_edge(area: Rect, buf: &mut Buffer) {
+    let width = area.width.min(1);
+    let column = Rect {
+        x: area.right() - width,
+        width,
+        ..area
+    };
+    draw_edge(column, "│", buf);
+}
+
+/// Fills `area` with `symbol` in the edges' color, keeping its background.
+pub fn draw_edge(area: Rect, symbol: &str, buf: &mut Buffer) {
+    let style = Style::new().fg(theme().border);
+    for at in area.intersection(buf.area).positions() {
+        buf[at].set_symbol(symbol).set_style(style);
+    }
+}
+
+/// Draws the edges of a floating panel, in the margin around what is on it. Its top edge goes on
+/// after the title.
+pub fn draw_outline(panel: Rect, buf: &mut Buffer) {
+    if panel.width < 2 || panel.height < 2 {
+        return;
+    }
+    draw_left_edge(panel, buf);
+    draw_right_edge(panel, buf);
+    let last = line(panel, panel.height - 1);
+    draw_edge(last.inner(Margin::new(1, 0)), "─", buf);
+    draw_edge(after_text(line(panel, 0), buf), "─", buf);
+    let corners = [
+        (panel.left(), panel.top(), "┌"),
+        (panel.right() - 1, panel.top(), "┐"),
+        (panel.left(), last.y, "└"),
+        (panel.right() - 1, last.y, "┘"),
+    ];
+    for (x, y, corner) in corners {
+        draw_edge(Rect::new(x, y, 1, 1), corner, buf);
+    }
+}
+
+/// The blank end of `row`, short of its last column and a space after its text.
+fn after_text(row: Rect, buf: &Buffer) -> Rect {
+    let inside = (row.left() + 1)..(row.right() - 1);
+    let text = inside.clone().rfind(|&x| buf[(x, row.y)].symbol() != " ");
+    let start = text.map_or(inside.start, |x| (x + 2).min(inside.end));
+    Rect {
+        x: start,
+        width: inside.end - start,
+        ..row
+    }
+}
+
+/// A faint centered message a third of the way down an empty panel.
 pub struct Placeholder<'a>(pub &'a str);
 
 impl Widget for Placeholder<'_> {
@@ -88,13 +150,23 @@ impl Emphasis {
         }
     }
 
-    /// The row's background, `plain` when not set off.
-    pub fn background(self, plain: Color) -> Color {
+    /// The row's fill, `plain` when not set off.
+    pub fn fill(self, plain: Color) -> Style {
         let t = theme();
         match self {
-            Self::Focused => t.selected,
-            Self::Unfocused => t.selected_dim,
-            Self::Plain => plain,
+            Self::Focused => Style::new().bg(t.selected).add_modifier(t.picked),
+            Self::Unfocused => Style::new().bg(t.selected_dim),
+            Self::Plain => Style::new().bg(plain),
+        }
+    }
+
+    /// The one-cell edge that says the same without color.
+    pub fn edge(self) -> Span<'static> {
+        let t = theme();
+        match self {
+            Self::Focused => Span::styled("▌", Style::new().fg(t.focus)),
+            Self::Unfocused => Span::styled("▏", Style::new().fg(t.border)),
+            Self::Plain => Span::raw(" "),
         }
     }
 }

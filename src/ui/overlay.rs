@@ -19,7 +19,7 @@ pub use self::picker::Picker;
 pub use self::prompt::Prompt;
 pub use self::recipients::Recipients;
 pub use self::reply_box::{Finish, ReplyBox};
-use super::layout::{below, line};
+use super::layout::{below, draw_outline, line};
 use super::theme;
 
 /// What a key did to an open panel.
@@ -130,5 +130,6 @@ fn draw_panel(area: Rect, title: &str, buf: &mut Buffer) -> Rect {
         Style::new().fg(t.fg).add_modifier(Modifier::BOLD),
     )
     .render(title_row, buf);
+    draw_outline(area, buf);
     below(area, 1).inner(Margin::new(2, 1))
 }

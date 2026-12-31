@@ -19,6 +19,7 @@ use crate::cli::ThemeChoice;
 use crate::mail::{OwnAccounts, email_of};
 use crate::model::{Query, Rule};
 use crate::ui::theme::Theme;
+use crate::ui::theme::resolution::{Declared, Resolved};
 
 /// How often the settings file is looked at.
 const WATCH_EVERY: Duration = Duration::from_secs(1);
@@ -34,6 +35,10 @@ pub struct Settings {
     /// The palette the command line picked, which the file doesn't change.
     #[serde(skip)]
     pub picked_theme: Option<ThemeChoice>,
+
+    /// What is said about themes outside nitidus.
+    #[serde(skip)]
+    pub declared: Declared,
 
     /// The accounts, written as in Himalaya's config.
     pub accounts: OwnAccounts,
@@ -81,13 +86,23 @@ pub struct Settings {
 impl Settings {
     /// The palette to draw with.
     pub fn palette(&self) -> Theme {
-        self.theme_choice().resolve()
+        self.resolved_theme().theme()
+    }
+
+    /// The theme to draw with, and what decided it.
+    pub fn resolved_theme(&self) -> Resolved {
+        self.declared.resolve(self.theme_choice().slug())
+    }
+
+    /// The palette to draw with if `choice` were picked.
+    pub fn palette_of(&self, choice: &ThemeChoice) -> Theme {
+        self.declared.resolve(choice.slug()).theme()
     }
 
     /// The palette picked, on the command line or else in the file.
     pub fn theme_choice(&self) -> ThemeChoice {
-        let choice = self.picked_theme.or(self.theme);
-        choice.unwrap_or(ThemeChoice::Auto)
+        let choice = self.picked_theme.as_ref().or(self.theme.as_ref());
+        choice.cloned().unwrap_or_default()
     }
 }
 
