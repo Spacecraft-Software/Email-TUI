@@ -40,3 +40,24 @@ Read the convention that applies to the task:
   reason. Keep this file as the map.
 - Local, machine-specific instructions may live in an ignored `AGENTS.override.md`. Read it if it
   exists.
+
+## Upstream fixes: weekly review
+
+This repository is a hard fork of <https://github.com/joshka/nitidus>. Upstream changes
+are never merged wholesale, and nothing is sent upstream without the maintainer's
+authorization (Steelbore Standard §6.4).
+
+Review upstream once a week:
+
+1. Fetch it: `git fetch --no-tags https://github.com/joshka/nitidus main`.
+2. List what is new since the last reviewed commit below:
+   `git log --oneline <last-reviewed>..FETCH_HEAD`.
+3. Pick security fixes, data-loss fixes, and mail-sync fixes. Leave features and
+   refactors unless the maintainer asks for them.
+4. On a branch, run `git cherry-pick -x <commit>` for each one, so the message names its
+   source. The new commits must be signed (§6.3). Run the tests, then open a pull request
+   in this repository.
+5. In the same pull request, update the two lines below, even when nothing was picked.
+
+- Last reviewed commit: `3dac9fd7f69edeb1026b7bd604a83b26444f08bf` (upstream 2026-12-28)
+- Last review date: 2026-12-31 (fork point; next review due 2027-01-07)
