@@ -9,7 +9,7 @@ use ratatui::layout::Flex;
 use ratatui::prelude::*;
 use ratatui::widgets::{Clear, Widget};
 
-use super::layout::{Emphasis, PaneFocus, Placeholder, below, line};
+use super::layout::{Emphasis, PaneFocus, Placeholder, below, draw_outline, line};
 use super::movement::Movement;
 use super::overlay::Outcome;
 use super::{dates, theme};
@@ -395,10 +395,11 @@ impl Widget for &AgendaPanel {
             let standing = Line::styled(format!("{standing}  "), Style::new().fg(t.fg));
             standing.right_aligned().render(title, buf);
         }
-        let foot = line(panel, panel.height.saturating_sub(1));
+        let foot = line(panel, panel.height.saturating_sub(2));
         Line::styled(format!("  {KEYS}"), Style::new().fg(t.dim)).render(foot, buf);
-        let list = below(panel, 2);
-        let height = list.height.saturating_sub(2);
+        draw_outline(panel, buf);
+        let list = below(panel, 2).inner(Margin::new(1, 0));
+        let height = list.height.saturating_sub(3);
         self.render_items(Rect { height, ..list }, buf);
     }
 }
@@ -425,10 +426,8 @@ impl AgendaPanel {
                 continue;
             };
             let emphasis = Emphasis::of_row(event, self.selected, PaneFocus::Focused);
-            buf.set_style(place, Style::new().bg(emphasis.background(t.header)));
-            if emphasis == Emphasis::Focused {
-                Line::styled("▌", Style::new().fg(t.accent)).render(place, buf);
-            }
+            buf.set_style(place, emphasis.fill(t.header));
+            Line::from(emphasis.edge()).render(place, buf);
             row.render(place.inner(Margin::new(2, 0)), buf);
         }
     }
@@ -516,20 +515,19 @@ mod tests {
         let screen = render(66, 15, |area, buf| (&panel()).render(area, buf));
 
         assert_snapshot!(screen, @"
-
-          Coming up
-
-          Today · Monday, 15 June
-        ▌ until 16 Jun   York                                   Home
-          Tomorrow · Tuesday, 16 June
-          19:00 – 20:00  Choir  St Mary's Hall  ↻               Home
-          Friday, 19 June
-          10:00 – 11:00  Review  2 guests                       Home
-
-
-
-
-          enter change   n new event   t new task   d delete   x task
+        ┌ Coming up ─────────────────────────────────────────────────┐
+        │                                                            │
+        │  Today · Monday, 15 June                                   │
+        │▌ until 16 Jun   York                                 Home  │
+        │  Tomorrow · Tuesday, 16 June                               │
+        │  19:00 – 20:00  Choir  St Mary's Hall  ↻             Home  │
+        │  Friday, 19 June                                           │
+        │  10:00 – 11:00  Review  2 guests                     Home  │
+        │                                                            │
+        │                                                            │
+        │                                                            │
+        │ enter change   n new event   t new task   d delete   x task│
+        └────────────────────────────────────────────────────────────┘
         ");
     }
 
@@ -608,25 +606,24 @@ mod tests {
         let screen = render(66, 20, |area, buf| (&tasks()).render(area, buf));
 
         assert_snapshot!(screen, @"
-
-          Coming up
-
-          Overdue
-        ▌ ☐ 12 Jun       Late                                   Home
-          ☐ by 11:00     Missed                                 Home
-          Today · Monday, 15 June
-          ☐              Today                                  Home
-          13:00 – 14:00  Lunch                                  Home
-          ☐ by 18:00     Tonight  ↻                             Home
-          To do, whenever
-          ☐              Whenever                               Home
-          Done today
-          ☑              Done                                   Home
-          Tomorrow · Tuesday, 16 June
-          ☐              Later                                  Home
-
-
-          enter change   n new event   t new task   d delete   x task
+        ┌ Coming up ─────────────────────────────────────────────────┐
+        │                                                            │
+        │  Overdue                                                   │
+        │▌ ☐ 12 Jun       Late                                 Home  │
+        │  ☐ by 11:00     Missed                               Home  │
+        │  Today · Monday, 15 June                                   │
+        │  ☐              Today                                Home  │
+        │  13:00 – 14:00  Lunch                                Home  │
+        │  ☐ by 18:00     Tonight  ↻                           Home  │
+        │  To do, whenever                                           │
+        │  ☐              Whenever                             Home  │
+        │  Done today                                                │
+        │  ☑              Done                                 Home  │
+        │  Tomorrow · Tuesday, 16 June                               │
+        │  ☐              Later                                Home  │
+        │                                                            │
+        │ enter change   n new event   t new task   d delete   x task│
+        └────────────────────────────────────────────────────────────┘
         ");
     }
 

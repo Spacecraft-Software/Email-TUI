@@ -1,20 +1,24 @@
 # UI conventions
 
-- Tell panels apart by background tint, not borders. Box-drawing lines cost a row or column each and
-  make a dense screen busy; a tint separates without using space.
-- Keep the list and the reader at 1.18:1 or more apart: they meet with no line or gap between them.
-  Where the reader sits under one-line rows, its subject is a bar in the `chip` tint. The theme test
-  checks both.
+- Draw one line where two panes meet, and an outline around a floating panel (`draw_left_edge`,
+  `draw_outline`). The Steelbore palettes' backgrounds are too alike to tell them apart by tint. Put
+  the line in a margin that is blank anyway; only the list over the reader spends a row on it.
 - Dim the screen behind a floating panel (`Backdrop`), except the status bar, whose hints are for
   the panel. The quick reply and the conversation drawer don't dim, since the message beside them is
   being read, and nor do the theme picker, whose choice is tried on the screen, and the hints for a
   second key, which would make the screen flash on every `gg`.
 - Give every panel a background of its own, not the reader's. An image in the reader gives way where
-  the background is no longer the reader's, or the terminal would draw it over the panel.
-- Show selection, marks, and focus with a filled background and a one-cell accent edge, never by
-  reversing colors or adding brackets.
+  the background is no longer the reader's, or the terminal would draw it over the panel. Without
+  color no background differs, so images are left out while a panel is open.
+- Show selection, marks, and focus with a filled background and a one-cell edge (`Emphasis`). Only
+  the theme without color reverses the selection, as it has no fill.
 - Name colors by role in `src/ui/theme.rs` (`dim`, `faint`, `accent`, `selected`). Components never
-  use a raw color, so a theme is one table.
+  use a raw color. The colors are in `src/ui/theme/steelbore.rs`, which `tools/gen-themes.py` writes
+  from the canonical `steelbore.toml`; don't edit it or type a color anywhere else.
+- Use `mark` for glyphs and `accent` for text. A few palettes have an accent too weak for text, and
+  there `accent` is the body text's color.
+- `src/ui/theme/resolution.rs` picks the theme, in the order of the Steelbore Standard, section
+  11.6.3.
 - Keep text readable: body text and `dim` at 4.5:1 or more against every surface they sit on,
   `faint` at 3:1 and never on a selected row. The theme test checks every palette; a new color or
   surface goes into it.

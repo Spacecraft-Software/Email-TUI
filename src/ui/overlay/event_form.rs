@@ -201,7 +201,7 @@ impl EventForm {
         buf.set_style(field, Style::new().bg(tint));
         let text = vec![
             Span::styled(format!(" {}", self.text(index)), Style::new().fg(t.fg)),
-            Span::styled(cursor, Style::new().fg(t.accent)),
+            Span::styled(cursor, Style::new().fg(t.mark)),
         ];
         Line::from(text).render(field, buf);
     }
@@ -288,17 +288,17 @@ mod tests {
         let screen = render(72, 16, |area, buf| (&form).render(area, buf));
 
         assert_snapshot!(screen, @"
-
-        New event
-
-        Title      Lunch
-        When       fri 12:00▏
-        Where
-        Calendar   ‹ Work ›
-
-        ✗ Not a time: fri 12:00
-
-        enter save   tab next   esc cancel
+        ┌ New event ───────────────────────────────────────────────────────┐
+        │                                                                  │
+        │ Title      Lunch                                                 │
+        │ When       fri 12:00▏                                            │
+        │ Where                                                            │
+        │ Calendar   ‹ Work ›                                              │
+        │                                                                  │
+        │ ✗ Not a time: fri 12:00                                          │
+        │                                                                  │
+        │ enter save   tab next   esc cancel                               │
+        └──────────────────────────────────────────────────────────────────┘
         ");
     }
 
@@ -313,14 +313,16 @@ mod tests {
 
         let screen = render(72, 12, |area, buf| (&form).render(area, buf));
         assert_snapshot!(screen, @"
-        New event
-
-        Title      Lunch
-        Due        fri 12:00
-        List       ‹ Work ›▏
-
-
-        fri   tomorrow 17:00   2027-01-15   or blank for whenever
+        ┌ New event ───────────────────────────────────────────────────────┐
+        │                                                                  │
+        │ Title      Lunch                                                 │
+        │ Due        fri 12:00                                             │
+        │ List       ‹ Work ›▏                                             │
+        │                                                                  │
+        │                                                                  │
+        │ fri   tomorrow 17:00   2027-01-15   or blank for whenever        │
+        │                                                                  │
+        └──────────────────────────────────────────────────────────────────┘
         ");
         assert_eq!(form.field, CALENDAR);
     }

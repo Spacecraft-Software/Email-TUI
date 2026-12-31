@@ -3,7 +3,7 @@
 use ratatui::prelude::*;
 use ratatui::widgets::{Clear, Widget};
 
-use super::layout::{below, cells, line};
+use super::layout::{below, cells, draw_outline, line};
 use super::theme;
 
 /// The width of one hint's column.
@@ -29,6 +29,7 @@ impl Widget for &HintPanel {
         buf.set_style(line(panel, 0), Style::new().bg(t.chip));
         let title = Style::new().fg(t.fg).add_modifier(Modifier::BOLD);
         Line::styled(format!("  {}", self.title), title).render(line(panel, 0), buf);
+        draw_outline(panel, buf);
         let grid = below(panel, 2).inner(Margin::new(2, 0));
         for (index, (key, text)) in (0..).zip(&self.hints) {
             let row = line(grid, index / columns);
@@ -67,11 +68,11 @@ mod tests {
         let screen = render(46, 6, |area, buf| (&panel).render(area, buf));
 
         assert_snapshot!(screen, @"
-
-        Go to
-
-         g  top              i  INBOX
-         a  Archive
+        ┌ Go to ─────────────────────────────────────┐
+        │                                            │
+        │  g  top              i  INBOX              │
+        │  a  Archive                                │
+        └────────────────────────────────────────────┘
         ");
     }
 }

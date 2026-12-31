@@ -36,6 +36,7 @@ use crate::cli::{Cli, CliCommand, DemoArgs};
 use crate::demo::{Demo, Store};
 use crate::mail::Accounts;
 use crate::settings::Settings;
+use crate::ui::theme::resolution::{Declared, Resolved};
 use crate::worker::AccountSpec;
 
 fn main() -> Result<()> {
@@ -112,7 +113,9 @@ fn print_config_path(demo: &Demo) {
 
 /// Runs the app on `account`, opening the mailbox the command line names first.
 fn run(account: &AccountSpec, mut settings: Settings, cli: &Cli) -> Result<()> {
-    settings.picked_theme = cli.theme;
+    settings.picked_theme.clone_from(&cli.theme);
+    settings.declared = Declared::here();
+    say_beforehand(&settings.resolved_theme(), cli);
     ui::theme::set(settings.palette());
     app::use_keys(settings.key_style, &settings.keys)?;
     let app = app::App::new(account, settings, cli.mailbox.clone());
@@ -121,6 +124,20 @@ fn run(account: &AccountSpec, mut settings: Settings, cli: &Cli) -> Result<()> {
         say_afterwards(&left);
     }
     Ok(())
+}
+
+/// Says what is wrong with the themes asked for, and with `--verbose` which one is used.
+#[expect(
+    clippy::print_stderr,
+    reason = "the screen isn't drawn yet, and the shell shows this again afterwards"
+)]
+fn say_beforehand(theme: &Resolved, cli: &Cli) {
+    for warning in &theme.warnings {
+        eprintln!("[WARN] {warning}");
+    }
+    if cli.verbose {
+        eprintln!("[INFO] {theme}");
+    }
 }
 
 /// Says something once the terminal is the shell's again.

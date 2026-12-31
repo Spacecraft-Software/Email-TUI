@@ -42,7 +42,7 @@ pub fn lines(turns: &[Turn], width: u16) -> (Vec<Line<'static>>, usize) {
 fn heading(turn: &Turn) -> Line<'static> {
     let t = theme();
     let (mark, color) = if turn.selected {
-        ("▌ ", t.accent)
+        ("▌ ", t.focus)
     } else {
         ("", t.fg)
     };

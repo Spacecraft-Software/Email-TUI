@@ -48,7 +48,7 @@ impl Widget for Status<'_> {
             ]),
             Status::Error(text) => {
                 error_text(text).render(beside_mark(area), buf);
-                Line::from(Span::styled(" ✗ ", Style::new().fg(t.bar).bg(t.error)))
+                Line::from(Span::styled(" ✗ ", Style::new().fg(t.bg).bg(t.error)))
             }
         };
         line.render(area, buf);

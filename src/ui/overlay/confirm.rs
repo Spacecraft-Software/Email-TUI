@@ -87,11 +87,12 @@ mod tests {
         let screen = render(46, 8, |area, buf| (&confirm).render(area, buf));
 
         assert_snapshot!(screen, @"
-        Are you sure?
-
-        Delete 2 messages for good?
-
-         y  yes    n  no
+        ┌ Are you sure? ───────────────────┐
+        │                                  │
+        │ Delete 2 messages for good?      │
+        │                                  │
+        │  y  yes    n  no                 │
+        └──────────────────────────────────┘
         ");
     }
 }

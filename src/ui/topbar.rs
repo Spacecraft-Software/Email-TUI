@@ -32,10 +32,7 @@ impl Widget for TopBar<'_> {
         buf.set_style(area, t.base(t.bar));
         Line::from(self.title()).render(area, buf);
         if let Some(busy) = self.busy {
-            let spinner = Span::styled(
-                SPINNER[self.tick % SPINNER.len()],
-                Style::new().fg(t.accent),
-            );
+            let spinner = Span::styled(SPINNER[self.tick % SPINNER.len()], Style::new().fg(t.mark));
             let busy = Span::styled(format!(" {busy} "), Style::new().fg(t.dim));
             Line::from(vec![spinner, busy])
                 .right_aligned()
@@ -57,7 +54,7 @@ impl TopBar<'_> {
     fn title(&self) -> Vec<Span<'static>> {
         let t = theme();
         let badge = Style::new()
-            .fg(t.bar)
+            .fg(t.bg)
             .bg(t.accent)
             .add_modifier(Modifier::BOLD);
         vec![

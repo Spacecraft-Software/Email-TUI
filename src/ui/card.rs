@@ -118,7 +118,7 @@ fn actions_line(actions: &[(String, String)]) -> Line<'static> {
     let t = theme();
     let action = |(key, text): &(String, String)| {
         let key_style = Style::new()
-            .fg(t.bar)
+            .fg(t.bg)
             .bg(t.accent)
             .add_modifier(Modifier::BOLD);
         [

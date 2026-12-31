@@ -64,7 +64,7 @@ impl Widget for &Prompt {
         buf.set_style(field, Style::new().bg(t.bg));
         let text = vec![
             Span::styled(format!(" {}", self.input), Style::new().fg(t.fg)),
-            Span::styled("▏", Style::new().fg(t.accent)),
+            Span::styled("▏", Style::new().fg(t.mark)),
         ];
         Line::from(text).render(field, buf);
         Line::styled(self.hint.clone(), Style::new().fg(t.faint)).render(line(inner, 2), buf);
@@ -116,11 +116,13 @@ mod tests {
         let screen = render(60, 9, |area, buf| (&prompt).render(area, buf));
 
         assert_snapshot!(screen, @"
-        New mailbox
-
-         Receipts▏
-
-        Name of the mailbox to create
+        ┌ New mailbox ─────────────────────────────────────────┐
+        │                                                      │
+        │  Receipts▏                                           │
+        │                                                      │
+        │ Name of the mailbox to create                        │
+        │                                                      │
+        └──────────────────────────────────────────────────────┘
         ");
     }
 }

@@ -141,7 +141,7 @@ impl Recipients {
         });
         let typing = [
             Span::styled(self.typed.clone(), Style::new().fg(t.fg)),
-            Span::styled("▏", Style::new().fg(t.accent)),
+            Span::styled("▏", Style::new().fg(t.mark)),
         ];
         Paragraph::new(Line::from_iter(entered.chain(typing)))
             .wrap(Wrap { trim: false })
@@ -152,14 +152,12 @@ impl Recipients {
 /// One person, filled when highlighted.
 fn render_person(person: &Address, highlight: Option<PaneFocus>, area: Rect, buf: &mut Buffer) {
     let t = theme();
-    let (edge, emphasis) = match highlight {
-        Some(focus) => ("▌ ", Emphasis::of_row(0, 0, focus)),
-        None => ("  ", Emphasis::Plain),
-    };
-    buf.set_style(area, Style::new().bg(emphasis.background(t.header)));
+    let emphasis = highlight.map_or(Emphasis::Plain, |focus| Emphasis::of_row(0, 0, focus));
+    buf.set_style(area, emphasis.fill(t.header));
     let email = person.name.as_ref().map(|_| format!("  {}", person.email));
     let words = vec![
-        Span::styled(edge, Style::new().fg(t.accent)),
+        emphasis.edge(),
+        Span::raw(" "),
         Span::styled(person.display_name().to_owned(), Style::new().fg(t.fg)),
         Span::styled(email.unwrap_or_default(), Style::new().fg(t.dim)),
     ];
@@ -223,15 +221,16 @@ mod tests {
         let screen = render(60, 12, |area, buf| (&field).render(area, buf));
 
         assert_snapshot!(screen, @"
-        To
-
-        rae@x.test a▏
-
-
-        ▌ Ada Lovelace  ada@x.test
-          Turing, Alan  alan@x.test
-
-        tab adds another · enter is done
+        ┌ To ──────────────────────────────────────────────────┐
+        │                                                      │
+        │ rae@x.test a▏                                        │
+        │                                                      │
+        │                                                      │
+        │ ▌ Ada Lovelace  ada@x.test                           │
+        │   Turing, Alan  alan@x.test                          │
+        │                                                      │
+        │ tab adds another · enter is done                     │
+        └──────────────────────────────────────────────────────┘
         ");
     }
 }

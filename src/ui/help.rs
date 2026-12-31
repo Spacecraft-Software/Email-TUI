@@ -3,7 +3,7 @@
 use ratatui::prelude::*;
 use ratatui::widgets::{Clear, Widget};
 
-use super::layout::{cells, line};
+use super::layout::{cells, draw_outline, line};
 use super::theme;
 
 /// The panel's width.
@@ -70,6 +70,7 @@ impl Widget for Help<'_> {
         let panel = Help::panel(&columns, area);
         Clear.render(panel, buf);
         buf.set_style(panel, t.base(t.header));
+        draw_outline(panel, buf);
         let inner = panel.inner(Margin::new(3, 1));
         let constraints = vec![Constraint::Fill(1); columns.len()];
         let areas = Layout::horizontal(constraints).split(inner);
@@ -137,10 +138,12 @@ mod tests {
         let screen = render(100, 6, |area, buf| Help(&sections).render(area, buf));
 
         assert_snapshot!(screen, @"
-
-        Move                                         Write
-             j k   next / previous                          c   compose
-           enter   open
+        ┌──────────────────────────────────────────────────────────────────────────────────────────────┐
+        │  Move                                         Write                                          │
+        │       j k   next / previous                          c   compose                             │
+        │     enter   open                                                                             │
+        │                                                                                              │
+        └──────────────────────────────────────────────────────────────────────────────────────────────┘
         ");
     }
 
@@ -160,13 +163,15 @@ mod tests {
         let screen = render(40, 10, |area, buf| Help(&sections).render(area, buf));
 
         assert_snapshot!(screen, @"
-
-        Move
-             j k   next / previous
-           enter   open
-
-        Write
-               c   compose
+        ┌──────────────────────────────────────┐
+        │  Move                                │
+        │       j k   next / previous          │
+        │     enter   open                     │
+        │                                      │
+        │  Write                               │
+        │         c   compose                  │
+        │                                      │
+        └──────────────────────────────────────┘
         ");
     }
 }
